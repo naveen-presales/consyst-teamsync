@@ -47,6 +47,7 @@ export interface VendorEnquiry {
   item_added_erp: boolean;
   supplier_quotation_added: boolean;
   consyst_final_response: string | null;
+  created_by: string | null;
   created_at: string;
 }
 

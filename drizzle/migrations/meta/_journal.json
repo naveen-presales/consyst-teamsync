@@ -8,6 +8,13 @@
       "when": 1793429509922,
       "tag": "0000_add_lost_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795408461164,
+      "tag": "0001_vendor_enquiry_edit_permissions",
+      "breakpoints": true
     }
   ]
 }
