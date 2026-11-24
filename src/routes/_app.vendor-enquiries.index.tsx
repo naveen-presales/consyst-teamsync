@@ -1,15 +1,17 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Download, Plus, Search } from "lucide-react";
 import { EnquiryDialog } from "@/components/vendor/EnquiryDialog";
 import { EnquiryList } from "@/components/vendor/EnquiryList";
-import { ENQUIRY_STATUSES, exportAllEnquiries } from "@/lib/vendors";
+import { ENQUIRY_STATUSES, exportAllEnquiries, fetchEnquiries, fetchVendors } from "@/lib/vendors";
 
 export const Route = createFileRoute("/_app/vendor-enquiries/")({
   head: () => ({
@@ -29,6 +31,7 @@ function VendorEnquiriesPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState(ALL);
   const [sharedBy, setSharedBy] = useState(ALL);
+  const [vendorSearch, setVendorSearch] = useState("");
   const [open, setOpen] = useState(false);
 
   const profilesQ = useQuery({
@@ -38,6 +41,24 @@ function VendorEnquiriesPage() {
       return (data ?? []) as { id: string; full_name: string | null; email: string | null }[];
     },
   });
+
+  const vendorsQ = useQuery({ queryKey: ["vendors"], queryFn: fetchVendors });
+  const enquiriesQ = useQuery({ queryKey: ["vendor-enquiries", {}], queryFn: () => fetchEnquiries() });
+
+  const vendorCards = useMemo(() => {
+    const q = vendorSearch.trim().toLowerCase();
+    const byVendor = new Map<string, { total: number; received: number; pending: number }>();
+    for (const e of enquiriesQ.data ?? []) {
+      const cur = byVendor.get(e.vendor_id) ?? { total: 0, received: 0, pending: 0 };
+      cur.total += 1;
+      if (e.status === "Quote received") cur.received += 1;
+      if (e.status === "Pending") cur.pending += 1;
+      byVendor.set(e.vendor_id, cur);
+    }
+    return (vendorsQ.data ?? [])
+      .filter((v) => !q || v.name.toLowerCase().includes(q))
+      .map((v) => ({ ...v, stats: byVendor.get(v.id) ?? { total: 0, received: 0, pending: 0 } }));
+  }, [vendorsQ.data, enquiriesQ.data, vendorSearch]);
 
   const doExport = async () => {
     try {
@@ -62,41 +83,74 @@ function VendorEnquiriesPage() {
         </div>
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-2">
-        <div className="relative w-full sm:w-72">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            className="pl-8"
-            placeholder="Search CRM, vendor, requirement, make"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-        <Select value={status} onValueChange={setStatus}>
-          <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>All statuses</SelectItem>
-            {ENQUIRY_STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <Select value={sharedBy} onValueChange={setSharedBy}>
-          <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>Anyone</SelectItem>
-            {(profilesQ.data ?? []).map((p) => (
-              <SelectItem key={p.id} value={p.id}>{p.full_name || p.email}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <Tabs defaultValue="enquiries" className="mt-5">
+        <TabsList>
+          <TabsTrigger value="enquiries">Enquiries</TabsTrigger>
+          <TabsTrigger value="vendors">Vendors</TabsTrigger>
+        </TabsList>
 
-      <div className="mt-4">
-        <EnquiryList
-          search={search}
-          status={status === ALL ? undefined : status}
-          sharedBy={sharedBy === ALL ? undefined : sharedBy}
-        />
-      </div>
+        <TabsContent value="enquiries">
+          <div className="mt-2 flex flex-wrap gap-2">
+            <div className="relative w-full sm:w-72">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                className="pl-8"
+                placeholder="Search CRM, vendor, requirement, make"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <Select value={status} onValueChange={setStatus}>
+              <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL}>All statuses</SelectItem>
+                {ENQUIRY_STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <Select value={sharedBy} onValueChange={setSharedBy}>
+              <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL}>Anyone</SelectItem>
+                {(profilesQ.data ?? []).map((p) => (
+                  <SelectItem key={p.id} value={p.id}>{p.full_name || p.email}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="mt-4">
+            <EnquiryList
+              search={search}
+              status={status === ALL ? undefined : status}
+              sharedBy={sharedBy === ALL ? undefined : sharedBy}
+            />
+          </div>
+        </TabsContent>
+
+        <TabsContent value="vendors">
+          <div className="relative mt-2 max-w-sm">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input className="pl-8" placeholder="Search vendors…" value={vendorSearch} onChange={(e) => setVendorSearch(e.target.value)} />
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {vendorCards.map((v) => (
+              <Link key={v.id} to="/vendor-enquiries/$vendorId" params={{ vendorId: v.id }}>
+                <Card className="p-4 h-full hover:border-primary/50 transition-colors">
+                  <div className="font-medium truncate">{v.name}</div>
+                  <div className="text-xs text-muted-foreground mt-1">
+                    {v.stats.total} {v.stats.total === 1 ? "enquiry" : "enquiries"}
+                    {v.stats.total > 0 && ` · ${v.stats.received} received, ${v.stats.pending} pending`}
+                  </div>
+                </Card>
+              </Link>
+            ))}
+            {vendorCards.length === 0 && (
+              <div className="text-sm text-muted-foreground">No vendors yet — create one from “New enquiry”.</div>
+            )}
+          </div>
+        </TabsContent>
+      </Tabs>
 
       <EnquiryDialog open={open} onOpenChange={setOpen} />
     </div>
