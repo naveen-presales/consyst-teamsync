@@ -261,7 +261,7 @@ export function EnquiryDialog({ open, onOpenChange, opportunityId: oppProp, vend
             ) : opportunityId ? (
               <Input value={selectedOpp ? `${selectedOpp.crm_number} — ${selectedOpp.project_name}` : "Loading…"} disabled />
             ) : (
-              <Popover open={oppOpen} onOpenChange={setOppOpen}>
+              <Popover modal open={oppOpen} onOpenChange={setOppOpen}>
                 <PopoverTrigger asChild>
                   <Button variant="outline" className="w-full justify-between font-normal">
                     <span className="truncate">
@@ -312,7 +312,7 @@ export function EnquiryDialog({ open, onOpenChange, opportunityId: oppProp, vend
                 <span className="text-xs text-muted-foreground">change</span>
               </Button>
             ) : (
-              <Popover open={vendorOpen} onOpenChange={setVendorOpen}>
+              <Popover modal open={vendorOpen} onOpenChange={setVendorOpen}>
                 <PopoverTrigger asChild>
                   <Button variant="outline" className="w-full justify-between font-normal">
                     <span className="truncate">{selectedVendor?.name ?? "Search vendor…"}</span>
@@ -326,6 +326,21 @@ export function EnquiryDialog({ open, onOpenChange, opportunityId: oppProp, vend
                     value={vendorSearch}
                     onChange={(e) => setVendorSearch(e.target.value)}
                   />
+                  <div className="mt-2 border-b pb-1">
+                    {!exactVendorMatch && (
+                      <button
+                        type="button"
+                        className="w-full text-left px-2 py-1.5 rounded text-sm hover:bg-muted flex items-center gap-1.5 text-primary"
+                        onClick={() => {
+                          setVId("");
+                          setNewVendor({ name: vendorSearch.trim(), contact: "", phone: "", email: "" });
+                          setVendorOpen(false);
+                        }}
+                      >
+                        <Plus className="h-3.5 w-3.5" /> Add new vendor
+                      </button>
+                    )}
+                  </div>
                   <div className="mt-2 max-h-60 overflow-y-auto">
                     {filteredVendors.map((v) => (
                       <button
@@ -341,19 +356,6 @@ export function EnquiryDialog({ open, onOpenChange, opportunityId: oppProp, vend
                         {v.name}
                       </button>
                     ))}
-                    {!exactVendorMatch && (
-                      <button
-                        type="button"
-                        className="w-full text-left px-2 py-1.5 rounded text-sm hover:bg-muted flex items-center gap-1.5 text-primary"
-                        onClick={() => {
-                          setVId("");
-                          setNewVendor({ name: vendorSearch.trim(), contact: "", phone: "", email: "" });
-                          setVendorOpen(false);
-                        }}
-                      >
-                        <Plus className="h-3.5 w-3.5" /> Add new vendor
-                      </button>
-                    )}
                   </div>
                 </PopoverContent>
               </Popover>
