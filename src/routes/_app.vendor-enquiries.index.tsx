@@ -8,8 +8,10 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Download, Plus, Search } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Building2, ChevronsUpDown, Download, Plus, Search } from "lucide-react";
 import { EnquiryDialog } from "@/components/vendor/EnquiryDialog";
+import { AddVendorDialog } from "@/components/vendor/AddVendorDialog";
 import { EnquiryList } from "@/components/vendor/EnquiryList";
 import { ENQUIRY_STATUSES, exportAllEnquiries, fetchEnquiries, fetchVendors } from "@/lib/vendors";
 
@@ -33,6 +35,8 @@ function VendorEnquiriesPage() {
   const [sharedBy, setSharedBy] = useState(ALL);
   const [vendorSearch, setVendorSearch] = useState("");
   const [open, setOpen] = useState(false);
+  const [addVendorOpen, setAddVendorOpen] = useState(false);
+  const [tab, setTab] = useState("enquiries");
 
   const profilesQ = useQuery({
     queryKey: ["profiles-list"],
@@ -79,11 +83,23 @@ function VendorEnquiriesPage() {
         {/* md:pr-10 keeps the buttons clear of the floating notification bell (top-right, fixed) */}
         <div className="flex gap-2 md:pr-10">
           <Button variant="outline" onClick={doExport}><Download className="h-4 w-4 mr-1.5" /> CSV</Button>
-          <Button onClick={() => setOpen(true)}><Plus className="h-4 w-4 mr-1.5" /> New enquiry</Button>
+          {tab === "vendors" ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button>Actions <ChevronsUpDown className="h-4 w-4 ml-1.5" /></Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={() => setOpen(true)}><Plus className="h-4 w-4 mr-2" /> New enquiry</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setAddVendorOpen(true)}><Building2 className="h-4 w-4 mr-2" /> Add vendor</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Button onClick={() => setOpen(true)}><Plus className="h-4 w-4 mr-1.5" /> New enquiry</Button>
+          )}
         </div>
       </div>
 
-      <Tabs defaultValue="enquiries" className="mt-5">
+      <Tabs value={tab} onValueChange={setTab} className="mt-5">
         <TabsList>
           <TabsTrigger value="enquiries">Enquiries</TabsTrigger>
           <TabsTrigger value="vendors">Vendors</TabsTrigger>
@@ -146,13 +162,14 @@ function VendorEnquiriesPage() {
               </Link>
             ))}
             {vendorCards.length === 0 && (
-              <div className="text-sm text-muted-foreground">No vendors yet — create one from “New enquiry”.</div>
+              <div className="text-sm text-muted-foreground">No vendors yet — add one from Actions → Add vendor.</div>
             )}
           </div>
         </TabsContent>
       </Tabs>
 
       <EnquiryDialog open={open} onOpenChange={setOpen} />
+      <AddVendorDialog open={addVendorOpen} onOpenChange={setAddVendorOpen} />
     </div>
   );
 }

@@ -92,6 +92,12 @@ export function AddVendorDialog({ open, onOpenChange }: { open: boolean; onOpenC
   const set = (k: keyof CardFields) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm({ ...form, [k]: e.target.value });
 
+  const handleOpenChange = (value: boolean) => {
+    if (reading) return;
+    if (!value) setFiles([]);
+    onOpenChange(value);
+  };
+
   /** Saves the vendor (or reuses the existing one), its contact, and website/address as custom fields. */
   const save = async () => {
     const f = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v.trim()])) as CardFields;
@@ -164,7 +170,7 @@ export function AddVendorDialog({ open, onOpenChange }: { open: boolean; onOpenC
 
   // Closing is blocked while a card is being read, so the reader is never left running unseen.
   return (
-    <Dialog open={open} onOpenChange={(v) => !reading && onOpenChange(v)}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         {step === "choose" && (
           <>
