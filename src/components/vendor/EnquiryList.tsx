@@ -111,8 +111,11 @@ export function EnquiryList({ vendorId, opportunityId, showCrm = true, search = 
       const hay = [oppById.get(e.opportunity_id)?.crm_number, vendorById.get(e.vendor_id)?.name, e.requirement, e.make];
       return hay.some((s) => s?.toLowerCase().includes(q));
     })
-    .sort((a, b) =>
-      (oppById.get(a.opportunity_id)?.crm_number ?? "").localeCompare(oppById.get(b.opportunity_id)?.crm_number ?? "", undefined, { numeric: true }),
+    // Same CRM: oldest-added first, so an enquiry keeps its # when newer ones are logged.
+    .sort(
+      (a, b) =>
+        (oppById.get(a.opportunity_id)?.crm_number ?? "").localeCompare(oppById.get(b.opportunity_id)?.crm_number ?? "", undefined, { numeric: true }) ||
+        a.created_at.localeCompare(b.created_at),
     );
   const selected = rows.find((e) => e.id === selectedId) ?? (enquiriesQ.data ?? []).find((e) => e.id === selectedId);
 
