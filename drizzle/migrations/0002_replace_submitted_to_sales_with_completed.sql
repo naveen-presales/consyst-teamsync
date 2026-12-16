@@ -1,0 +1,1 @@
+UPDATE public.opportunities SET status = 'Completed' WHERE status = 'Submitted to Sales';

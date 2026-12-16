@@ -42,7 +42,7 @@ function FeaturesPage() {
         .maybeSingle();
       const next = { ...parseFeatureFlags(cur?.value), [key]: enabled };
       const { error } = await supabase.from("app_settings").upsert(
-        { key: FEATURE_SETTING_KEY, value: next as unknown as Json, updated_at: new Date().toISOString() },
+        { key: FEATURE_SETTING_KEY, value: next as unknown as NonNullable<Json>, updated_at: new Date().toISOString() },
         { onConflict: "key" },
       );
       if (error) {

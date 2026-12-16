@@ -560,7 +560,7 @@ function PhaseTracker({ opp, userId, isManager, disabled, progressPct }: { opp: 
 
   const markComplete = async (idx: number) => {
     const patch: any = { [PHASES[idx].key]: new Date().toISOString() };
-    if (idx === 3) patch.status = "Submitted to Sales";
+    if (idx === 3) patch.status = "Completed";
     else if (opp.status === "Pending") patch.status = "In Progress";
     const { error } = await supabase.from("opportunities").update(patch).eq("id", opp.id);
     if (error) return toast.error(error.message);
@@ -570,7 +570,7 @@ function PhaseTracker({ opp, userId, isManager, disabled, progressPct }: { opp: 
     // Always notify VPs/admins on every phase completion
     const vps = await getVpAdminIds(userId);
     if (vps.length) {
-      const title = idx === 3 ? "Opportunity submitted to sales" : `Phase ${idx + 1} completed`;
+      const title = idx === 3 ? "Opportunity completed" : `Phase ${idx + 1} completed`;
       const body = idx === 3
         ? `${opp.project_name} (${opp.crm_number}) — all phases complete`
         : `${opp.project_name} (${opp.crm_number}) — ${PHASES[idx].title}`;

@@ -15,6 +15,13 @@
       "when": 1795408461164,
       "tag": "0001_vendor_enquiry_edit_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797393689235,
+      "tag": "0002_replace_submitted_to_sales_with_completed",
+      "breakpoints": true
     }
   ]
 }

@@ -18,17 +18,18 @@ export type Database = {
         Row: {
           key: string
           updated_at: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -42,6 +43,7 @@ export type Database = {
           opportunity_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content?: string
           created_at?: string
@@ -81,6 +83,7 @@ export type Database = {
           updated_at: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -136,6 +139,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -200,6 +204,7 @@ export type Database = {
           title: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           body?: string | null
@@ -270,6 +275,7 @@ export type Database = {
           system_details: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           approx_submission_date?: string | null
           breach_ignored?: boolean
@@ -367,6 +373,7 @@ export type Database = {
           opportunity_id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_type: string
@@ -398,6 +405,7 @@ export type Database = {
           opportunity_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           opportunity_id: string
           user_id: string
@@ -426,6 +434,7 @@ export type Database = {
           reason: string
           revision_count_at_action: number
         }
+        ComputedFields: never
         Insert: {
           acted_at?: string
           acted_by: string
@@ -466,6 +475,7 @@ export type Database = {
           status: Database["public"]["Enums"]["request_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_opportunity_id?: string | null
@@ -515,6 +525,7 @@ export type Database = {
           status: Database["public"]["Enums"]["user_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -540,6 +551,7 @@ export type Database = {
           rating_id: string
           score: number
         }
+        ComputedFields: never
         Insert: {
           id?: string
           question_id: string
@@ -577,6 +589,7 @@ export type Database = {
           sort_order: number
           text: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -601,6 +614,7 @@ export type Database = {
           opportunity_id: string
           vp_user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -632,6 +646,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -657,6 +672,7 @@ export type Database = {
           role: string | null
           vendor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -695,6 +711,7 @@ export type Database = {
           id: string
           vendor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           field_key: string
@@ -738,6 +755,7 @@ export type Database = {
           updated_at: string
           vendor_id: string
         }
+        ComputedFields: never
         Insert: {
           consyst_final_response?: string | null
           contact_id?: string | null
@@ -813,6 +831,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -841,7 +860,7 @@ export type Database = {
       can_view_opportunity: { Args: { _opp_id: string }; Returns: boolean }
       email_exists: { Args: { _email: string }; Returns: boolean }
       get_status_board: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           approx_submission_date: string
           architect_names: string
@@ -871,7 +890,7 @@ export type Database = {
         Returns: boolean
       }
       opportunity_refs: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           crm_number: string
           customer_name: string

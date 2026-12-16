@@ -31,7 +31,6 @@ const STATUS_FILTER_OPTIONS = [
   { label: "Waiting for Clarification", value: "Waiting for Clarification" },
   { label: "On Hold", value: "On Hold" },
   { label: "Reopened", value: "Reopened" },
-  { label: "Submitted to Sales", value: "Submitted to Sales" },
   { label: "Completed", value: "Completed" },
   { label: "Closed Won", value: "Closed Won" },
   { label: "Closed Lost", value: "Closed Lost" },
